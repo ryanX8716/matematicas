@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráfico da Função Quadrática f(x) = -2x² + 3x + 2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        h1 {
+            color: #333;
+        }
+        canvas {
+            border: 2px solid #0056b3;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .info {
+            margin-top: 20px;
+            text-align: left;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #e9ecef;
+            width: 80%;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gráfico da Função: $f(x) = -2x^2 + 3x + 2$</h1>
+    <canvas id="graphCanvas" width="600" height="400"></canvas>
+
+    <div class="info">
+        <h2>Pontos Chave</h2>
+        <ul>
+            <li>**Vértice (Máximo):** V(0.75, 3.125)</li>
+            <li>**Raízes (Eixo X):** (-0.5, 0) e (2, 0)</li>
+            <li>**Interseção Eixo Y:** (0, 2)</li>
+        </ul>
+    </div>
+
+    <script>
+        // --- 1. Configurações e Função ---
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+
+        // Função Quadrática: f(x) = -2x² + 3x + 2
+        function f(x) {
+            return -2 * x * x + 3 * x + 2;
+        }
+
+        // --- 2. Definição da Escala ---
+        // Range de X que queremos mostrar no gráfico (minX, maxX)
+        const xMin = -2;
+        const xMax = 4;
+        // Range de Y que queremos mostrar no gráfico (minY, maxY)
+        // Baseado nos pontos-chave, especialmente no vértice y = 3.125
+        const yMin = -4;
+        const yMax = 5;
+
+        // Fatores de Escala para mapear coordenadas do gráfico para pixels do canvas
+        const xScale = width / (xMax - xMin);
+        const yScale = height / (yMax - yMin);
+
+        // Função de mapeamento de coordenadas (x_grafico, y_grafico) para (x_pixel, y_pixel)
+        function toCanvasX(x) {
+            return (x - xMin) * xScale;
+        }
+
+        function toCanvasY(y) {
+            // Note o 'height -' para inverter o eixo Y (no canvas, y=0 é o topo)
+            return height - (y - yMin) * yScale;
+        }
+
+        // Ponto de origem do gráfico (0, 0) em coordenadas de pixel
+        const xOrigin = toCanvasX(0);
+        const yOrigin = toCanvasY(0);
+
+
+        // --- 3. Desenho dos Eixos ---
+        function drawAxes() {
+            ctx.beginPath();
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+
+            // Eixo X (Horizontal)
+            ctx.moveTo(0, yOrigin);
+            ctx.lineTo(width, yOrigin);
+            
+            // Eixo Y (Vertical)
+            ctx.moveTo(xOrigin, 0);
+            ctx.lineTo(xOrigin, height);
+
+            ctx.stroke();
+
+            // Desenhar Marcas (Tiques) e Rótulos (Opcional - Adicionado para clareza)
+            ctx.fillStyle = '#333';
+            ctx.font = '10px Arial';
+            
+            // Tiques do Eixo X
+            for (let x = xMin; x <= xMax; x++) {
+                if (x !== 0) {
+                    let cx = toCanvasX(x);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, yOrigin - 3);
+                    ctx.lineTo(cx, yOrigin + 3);
+                    ctx.stroke();
+                    ctx.fillText(x, cx - 5, yOrigin + 15);
+                }
+            }
+
+            // Tiques do Eixo Y
+            for (let y = yMin; y <= yMax; y++) {
+                if (y !== 0) {
+                    let cy = toCanvasY(y);
+                    ctx.beginPath();
+                    ctx.moveTo(xOrigin - 3, cy);
+                    ctx.lineTo(xOrigin + 3, cy);
+                    ctx.stroke();
+                    ctx.fillText(y, xOrigin + 5, cy + 3);
+                }
+            }
+             // Rótulos da Origem (O)
+            ctx.fillText('0', xOrigin - 10, yOrigin + 15);
+        }
+
+        // --- 4. Desenho do Gráfico da Parábola ---
+        function drawFunction() {
+            ctx.beginPath();
+            ctx.strokeStyle = '#dc3545'; // Cor da parábola (vermelho)
+            ctx.lineWidth = 2;
+
+            // Iniciar o desenho no ponto mais à esquerda
+            let xStart = xMin;
+            let yStart = f(xStart);
+            ctx.moveTo(toCanvasX(xStart), toCanvasY(yStart));
+
+            // Iterar por todos os pontos no range definido
+            // O passo deve ser pequeno para garantir uma curva suave
+            for (let x = xStart; x <= xMax; x += 0.01) {
+                let y = f(x);
+                ctx.lineTo(toCanvasX(x), toCanvasY(y));
+            }
+            
+            ctx.stroke();
+        }
+
+        // --- 5. Desenho dos Pontos Chave ---
+        function drawKeyPoints() {
+            // Vértice: (0.75, 3.125)
+            const xv = 0.75;
+            const yv = 3.125;
+            
+            // Raízes: (-0.5, 0) e (2, 0)
+            const x1 = -0.5;
+            const x2 = 2;
+            
+            // Interseção Y: (0, 2)
+            const y_int = 2;
+
+            const points = [
+                { x: xv, y: yv, color: '#28a745', label: 'Vértice (Máx)' }, // Verde
+                { x: x1, y: 0, color: '#007bff', label: 'Raiz 1' },        // Azul
+                { x: x2, y: 0, color: '#007bff', label: 'Raiz 2' },        // Azul
+                { x: 0, y: y_int, color: '#ffc107', label: 'Y-Int' }      // Amarelo
+            ];
+
+            ctx.font = '12px Arial';
+
+            points.forEach(p => {
+                let cx = toCanvasX(p.x);
+                let cy = toCanvasY(p.y);
+
+                // Desenhar Círculo
+                ctx.beginPath();
+                ctx.fillStyle = p.color;
+                ctx.arc(cx, cy, 4, 0, 2 * Math.PI); // Raio de 4px
+                ctx.fill();
+
+                // Desenhar Rótulo (Ajustado para não ficar muito em cima/embaixo)
+                ctx.fillStyle = p.color;
+                let textY = cy - 10;
+                if (p.label === 'Vértice (Máx)') textY = cy - 15;
+                if (p.label === 'Raiz 1') textY = cy + 15; 
+                
+                ctx.fillText(`(${p.x}, ${p.y})`, cx + 5, textY);
+            });
+        }
+
+        // --- 6. Chamada das Funções de Desenho ---
+        function drawGraph() {
+            ctx.clearRect(0, 0, width, height); // Limpar o Canvas
+            drawAxes();
+            drawFunction();
+            drawKeyPoints();
+        }
+
+        // Desenhar ao carregar
+        drawGraph();
+
+    </script>
+</body>
+</html>
